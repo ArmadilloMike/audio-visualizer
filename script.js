@@ -32,6 +32,8 @@ audio.onplay = () => {
         
         analyzer.fftSize = 256
         
+        analyzer.smoothingTimeConstant = 0.85
+        
         data = new Uint8Array(analyzer.frequencyBinCount)
         
         draw()
