@@ -2,6 +2,7 @@ const file = document.getElementById("file") //file uploader
 const audio = document.getElementById("audio") // audio player
 const canvas = document.getElementById("canvas") // where we draw stuff on
 const ctx = canvas.getContext("2d") // lets us draw on the scene
+const barColor = "#162bc5" // bar colors
 
 file.onchange = () => { // make the function run when you upload a file
     if (!file.files.length) return //only tun if a file was selected
@@ -23,7 +24,7 @@ audio.onplay = () => {
         source.connect(analyzer)
         analyzer.connect(audioCtx.destination)
         
-        analyzer.fftSize = 32768
+        analyzer.fftSize = 256
         
         data = new Uint8Array(analyzer.frequencyBinCount)
         
@@ -35,20 +36,54 @@ audio.onplay = () => {
 
 function draw() {
     analyzer.getByteFrequencyData(data)
-    
-    ctx.clearRect(0,0,canvas.width,canvas.height)
-    
-    const barWidth = canvas.width / data.length
 
-    for (let i = 0; i < data.length; i++) {
-        const height = data[i]
-        
-        ctx.fillRect(
-            i * barWidth,
-            canvas.height - height,
-            barWidth - 1,
-            height
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    const visibleBins = Math.floor(data.length * 0.7)
+
+    const halfWidth = canvas.width / 2
+    const halfHeight = canvas.height / 2
+    const barWidth = halfWidth / visibleBins
+    const gap = 2
+    const actualWidth = Math.max(1, barWidth - gap)
+    const radius = actualWidth / 2
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height)
+    gradient.addColorStop(0, barColor + "33")
+    gradient.addColorStop(0.5, barColor)
+    gradient.addColorStop(1, barColor + "33")
+
+    ctx.fillStyle = gradient
+
+    ctx.shadowBlur = 15
+    ctx.shadowColor = barColor
+
+    for (let i = 0; i < visibleBins; i++) {
+        const height = (data[i] / 255) * halfHeight
+        const totalHeight = Math.max(actualWidth, height * 2)
+
+        ctx.beginPath()
+
+        ctx.roundRect(
+            halfWidth + (i * barWidth),
+            halfHeight - (totalHeight / 2),
+            actualWidth,
+            totalHeight,
+            radius
         )
+
+        ctx.roundRect(
+            halfWidth - ((i + 1) * barWidth) + gap,
+            halfHeight - (totalHeight / 2),
+            actualWidth,
+            totalHeight,
+            radius
+        )
+
+        ctx.fill()
     }
+
+    ctx.shadowBlur = 0
+
     requestAnimationFrame(draw)
 }
