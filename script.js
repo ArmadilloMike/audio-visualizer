@@ -23,7 +23,7 @@ audio.onplay = () => {
         source.connect(analyzer)
         analyzer.connect(audioCtx.destination)
         
-        analyzer.fftSize = 128
+        analyzer.fftSize = 32768
         
         data = new Uint8Array(analyzer.frequencyBinCount)
         
