@@ -3,6 +3,7 @@ const audio = document.getElementById("audio") // audio player
 const canvas = document.getElementById("canvas") // where we draw stuff on
 const ctx = canvas.getContext("2d") // lets us draw on the scene
 const colorPicker = document.getElementById("colorPicker") // color picker
+const fileName = document.getElementById("fileName")
 
 let barColor = colorPicker.value
 
@@ -13,7 +14,10 @@ colorPicker.oninput = () => { // make it update on change
 file.onchange = () => { // make the function run when you upload a file
     if (!file.files.length) return //only tun if a file was selected
     
+    const selectedFile = file.files[0]
     audio.src = URL.createObjectURL(file.files[0]) //turn audio into usable data
+    
+    fileName.textContent = selectedFile.name.replace(/\.[^/.]+$/, "") // strip file extension 
 }
 
 let audioCtx // lets us interact with browser audio
