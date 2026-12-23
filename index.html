@@ -3,12 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <title>Audio Visualiser</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <label for="colorPicker">Bar Color</label>
-    <input type="color" id="colorPicker" value="#162bc5">
-    <audio id="audio" controls></audio>
+    <div class="controls">
+        <label for="file" class="file-btn">Choose Audio</label>
+        <input type="file" id="file" accept="audio/*">
+        
+        <div class="color-group">
+            <label for="colorPicker">Bar Color</label>
+            <input type="color" id="colorPicker" value="#162bc5">
+        </div>
+        
+        <audio id="audio" controls></audio>
+    </div>
+    
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script src="script.js"></script>
